@@ -192,7 +192,7 @@ export default function UploadForm({ maxBytes, turnstileSiteKey }: Props) {
         </svg>
         {file ? (
           <>
-            <p className="text-sm text-white">{file.name}</p>
+            <p className="max-w-full break-all text-sm text-white">{file.name}</p>
             <p className="mt-1 text-xs text-white/50">{formatBytes(file.size)}</p>
           </>
         ) : (
@@ -251,7 +251,7 @@ export default function UploadForm({ maxBytes, turnstileSiteKey }: Props) {
 
       {status.kind === "done" && (
         <div className="mt-4 rounded-lg border border-emerald-400/30 bg-emerald-500/10 p-3">
-          <p className="text-xs text-emerald-200/80">Uploaded {status.name}</p>
+          <p className="break-all text-xs text-emerald-200/80">Uploaded {status.name}</p>
           <div className="mt-2 flex items-center gap-2">
             <a
               href={status.url}

@@ -18,7 +18,7 @@ export default function Page() {
         </header>
         <UploadForm maxBytes={maxBytes} turnstileSiteKey={turnstileSiteKey} />
         <footer className="mt-10 text-center text-xs text-white/30">
-          Secure file upload. Authorized users only. Max file size: {(maxBytes / 1e6).toFixed(0)} MB.
+          Secure file upload. Authorized people only. Max file size: {(maxBytes / 1e6).toFixed(0)} MB.
         </footer>
       </div>
     </main>
