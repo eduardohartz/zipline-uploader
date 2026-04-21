@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { env } from "@/lib/env";
+import { getClientIp, verifyTurnstile } from "@/lib/turnstile";
 import { getGuestFolderId, uploadToZipline } from "@/lib/zipline";
 
 export const runtime = "nodejs";
@@ -43,6 +44,12 @@ export async function POST(req: Request) {
   const key = (form.get("key") as string | null) ?? "";
   if (!key || !timingSafeEqual(key, env.uploadKey)) {
     return bad(401, "Invalid upload key. Unauthorized. Leave. Go away. I promice you'll never guess the key. It's very secret. No one else has it. Not even my closest friends. Don't try to brute-force it, you'll just lock yourself out.");
+  }
+
+  const turnstileToken = (form.get("turnstileToken") as string | null) ?? null;
+  const turnstile = await verifyTurnstile(turnstileToken, getClientIp(req));
+  if (!turnstile.ok) {
+    return bad(403, turnstile.reason);
   }
 
   const file = form.get("file");

@@ -3,6 +3,7 @@ import { env } from "@/lib/env";
 
 export default function Page() {
   const maxBytes = env.maxUploadBytes;
+  const turnstileSiteKey = env.turnstileSiteKey;
   return (
     <main className="min-h-screen flex items-center justify-center px-4 py-16">
       <div className="w-full max-w-xl">
@@ -15,7 +16,7 @@ export default function Page() {
             Drop a file below, enter the access key, and you&apos;ll get a shareable link back.
           </p>
         </header>
-        <UploadForm maxBytes={maxBytes} />
+        <UploadForm maxBytes={maxBytes} turnstileSiteKey={turnstileSiteKey} />
         <footer className="mt-10 text-center text-xs text-white/30">
           Secure file upload. Authorized users only. Max file size: {(maxBytes / 1e6).toFixed(0)} MB.
         </footer>

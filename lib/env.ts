@@ -34,4 +34,15 @@ export const env = {
   get folderIdOverride() {
     return process.env.ZIPLINE_FOLDER_ID?.trim() || null;
   },
+  get turnstileSiteKey() {
+    return process.env.TURNSTILE_SITE_KEY?.trim() || null;
+  },
+  get turnstileSecret() {
+    return process.env.TURNSTILE_SECRET_KEY?.trim() || null;
+  },
+  get turnstileEnabled() {
+    return Boolean(
+      process.env.TURNSTILE_SITE_KEY?.trim() && process.env.TURNSTILE_SECRET_KEY?.trim(),
+    );
+  },
 };

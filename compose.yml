@@ -1,0 +1,16 @@
+services:
+    app:
+        build: .
+        restart: always
+        environment:
+            - PORT=${PORT}
+            - ZIPLINE_URL=${ZIPLINE_URL}
+            - ZIPLINE_TOKEN=${ZIPLINE_TOKEN}
+            - UPLOAD_KEY=${UPLOAD_KEY}
+            - MAX_UPLOAD_BYTES=${MAX_UPLOAD_BYTES}
+            - GUEST_FOLDER_NAME=${GUEST_FOLDER_NAME}
+            - ZIPLINE_FOLDER_ID=${ZIPLINE_FOLDER_ID}
+            - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY}
+            - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY}
+        ports:
+            - "${PORT}:${PORT}"

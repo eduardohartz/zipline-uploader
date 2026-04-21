@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
+import Turnstile from "./Turnstile";
 
 type Status =
   | { kind: "idle" }
@@ -20,11 +21,18 @@ function formatBytes(bytes: number): string {
   return `${value.toFixed(value >= 10 ? 0 : 1)} ${units[i]}`;
 }
 
-export default function UploadForm({ maxBytes }: { maxBytes: number }) {
+type Props = {
+  maxBytes: number;
+  turnstileSiteKey: string | null;
+};
+
+export default function UploadForm({ maxBytes, turnstileSiteKey }: Props) {
   const [file, setFile] = useState<File | null>(null);
   const [key, setKey] = useState("");
   const [dragging, setDragging] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileRound, setTurnstileRound] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const xhrRef = useRef<XMLHttpRequest | null>(null);
 
@@ -69,10 +77,12 @@ export default function UploadForm({ maxBytes }: { maxBytes: number }) {
     (e: React.FormEvent) => {
       e.preventDefault();
       if (!file || !key || status.kind === "uploading") return;
+      if (turnstileSiteKey && !turnstileToken) return;
 
       const form = new FormData();
       form.append("file", file);
       form.append("key", key);
+      if (turnstileToken) form.append("turnstileToken", turnstileToken);
 
       const xhr = new XMLHttpRequest();
       xhrRef.current = xhr;
@@ -82,6 +92,13 @@ export default function UploadForm({ maxBytes }: { maxBytes: number }) {
         if (!evt.lengthComputable) return;
         const pct = Math.round((evt.loaded / evt.total) * 100);
         setStatus({ kind: "uploading", pct });
+      };
+
+      const resetTurnstile = () => {
+        if (turnstileSiteKey) {
+          setTurnstileToken(null);
+          setTurnstileRound((r) => r + 1);
+        }
       };
 
       xhr.onload = () => {
@@ -99,11 +116,13 @@ export default function UploadForm({ maxBytes }: { maxBytes: number }) {
         } else {
           setStatus({ kind: "error", message: body.error ?? `Upload failed (HTTP ${xhr.status})` });
         }
+        resetTurnstile();
       };
 
       xhr.onerror = () => {
         xhrRef.current = null;
         setStatus({ kind: "error", message: "Network error during upload." });
+        resetTurnstile();
       };
 
       xhr.onabort = () => {
@@ -114,7 +133,7 @@ export default function UploadForm({ maxBytes }: { maxBytes: number }) {
       setStatus({ kind: "uploading", pct: 0 });
       xhr.send(form);
     },
-    [file, key, status.kind],
+    [file, key, status.kind, turnstileSiteKey, turnstileToken],
   );
 
   const cancel = useCallback(() => {
@@ -202,6 +221,16 @@ export default function UploadForm({ maxBytes }: { maxBytes: number }) {
         />
       </div>
 
+      {turnstileSiteKey && (
+        <div className="mt-4">
+          <Turnstile
+            key={turnstileRound}
+            siteKey={turnstileSiteKey}
+            onVerify={setTurnstileToken}
+          />
+        </div>
+      )}
+
       {status.kind === "uploading" && (
         <div className="mt-4">
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
@@ -255,7 +284,7 @@ export default function UploadForm({ maxBytes }: { maxBytes: number }) {
         ) : (
           <button
             type="submit"
-            disabled={!file || !key}
+            disabled={!file || !key || (!!turnstileSiteKey && !turnstileToken)}
             className="flex-1 rounded-lg bg-white px-4 py-2.5 text-sm font-medium text-black transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Upload
