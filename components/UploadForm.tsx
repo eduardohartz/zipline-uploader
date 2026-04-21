@@ -5,6 +5,7 @@ import Turnstile from "./Turnstile";
 
 type Status =
   | { kind: "idle" }
+  | { kind: "verifying" }
   | { kind: "uploading"; pct: number }
   | { kind: "done"; url: string; name: string }
   | { kind: "error"; message: string };
@@ -74,10 +75,40 @@ export default function UploadForm({ maxBytes, turnstileSiteKey }: Props) {
   );
 
   const submit = useCallback(
-    (e: React.FormEvent) => {
+    async (e: React.FormEvent) => {
       e.preventDefault();
-      if (!file || !key || status.kind === "uploading") return;
+      if (!file || !key || status.kind === "uploading" || status.kind === "verifying") return;
       if (turnstileSiteKey && !turnstileToken) return;
+
+      const resetTurnstile = () => {
+        if (turnstileSiteKey) {
+          setTurnstileToken(null);
+          setTurnstileRound((r) => r + 1);
+        }
+      };
+
+      setStatus({ kind: "verifying" });
+      try {
+        const res = await fetch("/api/verify-key", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ key }),
+        });
+        if (!res.ok) {
+          let message = `Verification failed (HTTP ${res.status})`;
+          try {
+            const body = (await res.json()) as { error?: string };
+            if (body.error) message = body.error;
+          } catch {
+            // ignore
+          }
+          setStatus({ kind: "error", message });
+          return;
+        }
+      } catch {
+        setStatus({ kind: "error", message: "Network error during verification." });
+        return;
+      }
 
       const form = new FormData();
       form.append("file", file);
@@ -92,13 +123,6 @@ export default function UploadForm({ maxBytes, turnstileSiteKey }: Props) {
         if (!evt.lengthComputable) return;
         const pct = Math.round((evt.loaded / evt.total) * 100);
         setStatus({ kind: "uploading", pct });
-      };
-
-      const resetTurnstile = () => {
-        if (turnstileSiteKey) {
-          setTurnstileToken(null);
-          setTurnstileRound((r) => r + 1);
-        }
       };
 
       xhr.onload = () => {
