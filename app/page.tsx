@@ -1,0 +1,25 @@
+import UploadForm from "@/components/UploadForm";
+import { env } from "@/lib/env";
+
+export default function Page() {
+  const maxBytes = env.maxUploadBytes;
+  return (
+    <main className="min-h-screen flex items-center justify-center px-4 py-16">
+      <div className="w-full max-w-xl">
+        <header className="mb-8">
+          <p className="text-xs uppercase tracking-[0.18em] text-white/50">Eduardo's Upload Portal</p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white">
+            Send a file directly to me.
+          </h1>
+          <p className="mt-2 text-sm text-white/60">
+            Drop a file below, enter the access key, and you&apos;ll get a shareable link back.
+          </p>
+        </header>
+        <UploadForm maxBytes={maxBytes} />
+        <footer className="mt-10 text-center text-xs text-white/30">
+          Secure file upload. Authorized users only. Max file size: {(maxBytes / 1e6).toFixed(0)} MB.
+        </footer>
+      </div>
+    </main>
+  );
+}
