@@ -11,6 +11,12 @@ type RenderOptions = {
   theme?: "light" | "dark" | "auto";
   appearance?: "always" | "execute" | "interaction-only";
   size?: "normal" | "compact" | "flexible";
+  execution?: "render" | "execute";
+  retry?: "auto" | "never";
+  "retry-interval"?: number;
+  "refresh-expired"?: "auto" | "manual" | "never";
+  "refresh-timeout"?: "auto" | "manual" | "never";
+  action?: string;
 };
 
 declare global {
@@ -75,6 +81,12 @@ export default function Turnstile({ siteKey, onVerify, theme = "dark" }: Turnsti
         widgetIdRef.current = window.turnstile.render(containerRef.current, {
           sitekey: siteKey,
           theme,
+          action: "guest-upload",
+          appearance: "always",
+          execution: "render",
+          retry: "auto",
+          "refresh-expired": "auto",
+          "refresh-timeout": "auto",
           callback: (token) => onVerifyRef.current(token),
           "error-callback": () => onVerifyRef.current(null),
           "expired-callback": () => onVerifyRef.current(null),

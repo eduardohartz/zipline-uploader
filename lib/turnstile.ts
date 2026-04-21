@@ -2,6 +2,8 @@ import { env } from "./env";
 
 const VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
+export const EXPECTED_ACTION = "guest-upload";
+
 export type TurnstileResult =
   | { ok: true }
   | { ok: false; reason: string };
@@ -33,12 +35,19 @@ export async function verifyTurnstile(
   }
 
   const data = (await res.json().catch(() => null)) as
-    | { success?: boolean; "error-codes"?: string[] }
+    | { success?: boolean; action?: string; "error-codes"?: string[] }
     | null;
 
-  if (data?.success) return { ok: true };
-  const codes = data?.["error-codes"]?.join(", ") || "unknown";
-  return { ok: false, reason: `Turnstile verification failed (${codes}).` };
+  if (!data?.success) {
+    const codes = data?.["error-codes"]?.join(", ") || "unknown";
+    return { ok: false, reason: `Turnstile verification failed (${codes}).` };
+  }
+
+  if (data.action && data.action !== EXPECTED_ACTION) {
+    return { ok: false, reason: `Turnstile action mismatch (${data.action}).` };
+  }
+
+  return { ok: true };
 }
 
 export function getClientIp(req: Request): string | undefined {
