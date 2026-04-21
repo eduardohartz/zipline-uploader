@@ -34,10 +34,38 @@ export async function POST(req: Request) {
     return bad(415, "Expected multipart/form-data.");
   }
 
+  if (!req.body) {
+    return bad(400, "Empty body.");
+  }
+
+  let exceeded = false;
+  let total = 0;
+  const limitedBody = req.body.pipeThrough(
+    new TransformStream<Uint8Array, Uint8Array>({
+      transform(chunk, controller) {
+        total += chunk.byteLength;
+        if (total > maxBytes) {
+          exceeded = true;
+          controller.error(new Error("payload too large"));
+          return;
+        }
+        controller.enqueue(chunk);
+      },
+    }),
+  );
+  const limitedReq = new Request(req.url, {
+    method: "POST",
+    headers: req.headers,
+    body: limitedBody,
+    // @ts-expect-error Node fetch requires duplex for streamed request bodies
+    duplex: "half",
+  });
+
   let form: FormData;
   try {
-    form = await req.formData();
+    form = await limitedReq.formData();
   } catch {
+    if (exceeded) return bad(413, `File too large. Max ${maxBytes} bytes.`);
     return bad(400, "Malformed form data.");
   }
 
@@ -58,9 +86,6 @@ export async function POST(req: Request) {
   }
   if (file.size === 0) {
     return bad(400, "File is empty.");
-  }
-  if (file.size > maxBytes) {
-    return bad(413, `File too large. Max ${maxBytes} bytes.`);
   }
 
   let folderId: string;
