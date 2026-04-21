@@ -207,13 +207,13 @@ export default function UploadForm({ maxBytes, turnstileSiteKey }: Props) {
 
       <div className="mt-4">
         <label htmlFor="key" className="sr-only">
-          Access key
+          Upload key
         </label>
         <input
           id="key"
           type="password"
           autoComplete="off"
-          placeholder="Access key"
+          placeholder="Upload key"
           value={key}
           onChange={(e) => setKey(e.target.value)}
           disabled={uploading}

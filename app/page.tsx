@@ -13,7 +13,7 @@ export default function Page() {
             Send a file directly to me.
           </h1>
           <p className="mt-2 text-sm text-white/60">
-            Drop a file below, enter the access key, and you&apos;ll get a shareable link back.
+            Drop a file below, enter the upload key, and you&apos;ll get a shareable link back, I will also get the file.
           </p>
         </header>
         <UploadForm maxBytes={maxBytes} turnstileSiteKey={turnstileSiteKey} />
