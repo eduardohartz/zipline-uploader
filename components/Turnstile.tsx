@@ -82,7 +82,7 @@ export default function Turnstile({ siteKey, onVerify, theme = "dark" }: Turnsti
           sitekey: siteKey,
           theme,
           action: "guest-upload",
-          appearance: "always",
+          appearance: "interaction-only",
           execution: "render",
           retry: "auto",
           "refresh-expired": "auto",
@@ -110,5 +110,10 @@ export default function Turnstile({ siteKey, onVerify, theme = "dark" }: Turnsti
     };
   }, [siteKey, theme]);
 
-  return <div ref={containerRef} className="flex justify-center" />;
+  return (
+    <div
+      ref={containerRef}
+      className="flex justify-center [&_iframe]:overflow-hidden [&_iframe]:rounded-md"
+    />
+  );
 }
