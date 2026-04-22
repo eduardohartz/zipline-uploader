@@ -74,10 +74,10 @@ export async function POST(req: Request) {
     return bad(401, "Invalid upload key. Unauthorized. Leave. Go away. I promice you'll never guess the key. It's very secret. No one else has it. Not even my closest friends. Don't try to brute-force it, you'll just lock yourself out.");
   }
 
-  const turnstileToken = (form.get("turnstileToken") as string | null) ?? null;
-  const turnstile = await verifyTurnstile(turnstileToken, getClientIp(req));
-  if (!turnstile.ok) {
-    return bad(403, turnstile.reason);
+  const verifyToken = (form.get("verifyToken") as string | null) ?? null;
+  const verification = await verifyTurnstile(verifyToken, getClientIp(req));
+  if (!verification.ok) {
+    return bad(403, verification.reason);
   }
 
   const file = form.get("file");

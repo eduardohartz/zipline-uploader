@@ -24,16 +24,16 @@ function formatBytes(bytes: number): string {
 
 type Props = {
   maxBytes: number;
-  turnstileSiteKey: string | null;
+  verifySiteKey: string | null;
 };
 
-export default function UploadForm({ maxBytes, turnstileSiteKey }: Props) {
+export default function UploadForm({ maxBytes, verifySiteKey }: Props) {
   const [file, setFile] = useState<File | null>(null);
   const [key, setKey] = useState("");
   const [dragging, setDragging] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
-  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
-  const [turnstileRound, setTurnstileRound] = useState(0);
+  const [verifyToken, setVerifyToken] = useState<string | null>(null);
+  const [verifyRound, setVerifyRound] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const xhrRef = useRef<XMLHttpRequest | null>(null);
 
@@ -78,12 +78,12 @@ export default function UploadForm({ maxBytes, turnstileSiteKey }: Props) {
     async (e: React.FormEvent) => {
       e.preventDefault();
       if (!file || !key || status.kind === "uploading" || status.kind === "verifying") return;
-      if (turnstileSiteKey && !turnstileToken) return;
+      if (verifySiteKey && !verifyToken) return;
 
-      const resetTurnstile = () => {
-        if (turnstileSiteKey) {
-          setTurnstileToken(null);
-          setTurnstileRound((r) => r + 1);
+      const resetVerify = () => {
+        if (verifySiteKey) {
+          setVerifyToken(null);
+          setVerifyRound((r) => r + 1);
         }
       };
 
@@ -92,7 +92,7 @@ export default function UploadForm({ maxBytes, turnstileSiteKey }: Props) {
         const res = await fetch("/api/verify-key", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ key }),
+          body: JSON.stringify({ key, verifyToken }),
         });
         if (!res.ok) {
           let message = `Verification failed (HTTP ${res.status})`;
@@ -103,17 +103,19 @@ export default function UploadForm({ maxBytes, turnstileSiteKey }: Props) {
             // ignore
           }
           setStatus({ kind: "error", message });
+          resetVerify();
           return;
         }
       } catch {
         setStatus({ kind: "error", message: "Network error during verification." });
+        resetVerify();
         return;
       }
 
       const form = new FormData();
       form.append("file", file);
       form.append("key", key);
-      if (turnstileToken) form.append("turnstileToken", turnstileToken);
+      if (verifyToken) form.append("verifyToken", verifyToken);
 
       const xhr = new XMLHttpRequest();
       xhrRef.current = xhr;
@@ -140,13 +142,13 @@ export default function UploadForm({ maxBytes, turnstileSiteKey }: Props) {
         } else {
           setStatus({ kind: "error", message: body.error ?? `Upload failed (HTTP ${xhr.status})` });
         }
-        resetTurnstile();
+        resetVerify();
       };
 
       xhr.onerror = () => {
         xhrRef.current = null;
         setStatus({ kind: "error", message: "Network error during upload." });
-        resetTurnstile();
+        resetVerify();
       };
 
       xhr.onabort = () => {
@@ -157,7 +159,7 @@ export default function UploadForm({ maxBytes, turnstileSiteKey }: Props) {
       setStatus({ kind: "uploading", pct: 0 });
       xhr.send(form);
     },
-    [file, key, status.kind, turnstileSiteKey, turnstileToken],
+    [file, key, status.kind, verifySiteKey, verifyToken],
   );
 
   const cancel = useCallback(() => {
@@ -245,12 +247,12 @@ export default function UploadForm({ maxBytes, turnstileSiteKey }: Props) {
         />
       </div>
 
-      {turnstileSiteKey && (
+      {verifySiteKey && (
         <div className="mt-4">
           <Turnstile
-            key={turnstileRound}
-            siteKey={turnstileSiteKey}
-            onVerify={setTurnstileToken}
+            key={verifyRound}
+            siteKey={verifySiteKey}
+            onVerify={setVerifyToken}
           />
         </div>
       )}
@@ -308,7 +310,7 @@ export default function UploadForm({ maxBytes, turnstileSiteKey }: Props) {
         ) : (
           <button
             type="submit"
-            disabled={!file || !key || (!!turnstileSiteKey && !turnstileToken)}
+            disabled={!file || !key || (!!verifySiteKey && !verifyToken)}
             className="flex-1 rounded-lg bg-white px-4 py-2.5 text-sm font-medium text-black transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Upload

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { env } from "@/lib/env";
+import { getClientIp, verifyTurnstile } from "@/lib/turnstile";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,11 +14,18 @@ function timingSafeEqual(a: string, b: string): boolean {
 
 export async function POST(req: Request) {
   let key = "";
+  let verifyToken: string | null = null;
   try {
-    const body = (await req.json()) as { key?: unknown };
+    const body = (await req.json()) as { key?: unknown; verifyToken?: unknown };
     if (typeof body.key === "string") key = body.key;
+    if (typeof body.verifyToken === "string") verifyToken = body.verifyToken;
   } catch {
     return NextResponse.json({ error: "Malformed JSON." }, { status: 400 });
+  }
+
+  const verification = await verifyTurnstile(verifyToken, getClientIp(req));
+  if (!verification.ok) {
+    return NextResponse.json({ error: verification.reason }, { status: 403 });
   }
 
   if (!key || !timingSafeEqual(key, env.uploadKey)) {
