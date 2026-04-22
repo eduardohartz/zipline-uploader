@@ -179,7 +179,7 @@ export default function UploadForm({ maxBytes, verifySiteKey }: Props) {
   return (
     <form
       onSubmit={submit}
-      className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 shadow-[0_0_0_1px_rgba(255,255,255,0.02),0_40px_80px_-30px_rgba(0,0,0,0.8)] backdrop-blur"
+      className="rounded-2xl border border-white/10 bg-white/3 p-6 shadow-[0_0_0_1px_rgba(255,255,255,0.02),0_40px_80px_-30px_rgba(0,0,0,0.8)] backdrop-blur-sm"
     >
       <label
         htmlFor="file"
@@ -243,7 +243,7 @@ export default function UploadForm({ maxBytes, verifySiteKey }: Props) {
           value={key}
           onChange={(e) => setKey(e.target.value)}
           disabled={uploading}
-          className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white placeholder:text-white/35 outline-none transition-colors focus:border-indigo-400/60 focus:bg-black/40"
+          className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white placeholder:text-white/35 outline-hidden transition-colors focus:border-indigo-400/60 focus:bg-black/40"
         />
       </div>
 
@@ -261,7 +261,7 @@ export default function UploadForm({ maxBytes, verifySiteKey }: Props) {
         <div className="mt-4">
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
             <div
-              className="h-full bg-gradient-to-r from-indigo-400 to-pink-400 transition-[width] duration-150"
+              className="h-full bg-linear-to-r from-indigo-400 to-pink-400 transition-[width] duration-150"
               style={{ width: `${status.pct}%` }}
             />
           </div>
